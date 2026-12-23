@@ -15,7 +15,7 @@ TaskFlow is a user-based task management app for organizing work by status, prio
 
 - **Backend:** Node.js 18+, Express 4, MongoDB, Mongoose, JWT, bcryptjs, Zod, Helmet, CORS, Morgan, express-rate-limit, dotenv.
 - **Frontend:** React and Vite with plain CSS Modules.
-- **Testing:** Jest, Supertest, and mongodb-memory-server.
+- **Testing:** Jest, Supertest, mongodb-memory-server, Vitest, and React Testing Library.
 
 ## Folder structure
 
@@ -34,49 +34,56 @@ taskflow/
 │   │   └── server.js     # Database connection and HTTP startup
 │   └── tests/            # Auth and task/dashboard API tests
 └── frontend/
-    ├── config.js         # API base URL
+    ├── src/
+    │   ├── api/          # API modules and one shared HTTP client
+    │   ├── components/
+    │   ├── features/
+    │   │   ├── auth/
+    │   │   └── tasks/
+    │   ├── hooks/
+    │   ├── styles/
+    │   ├── App.jsx
+    │   └── main.jsx
+    ├── tests/
     ├── index.html
-    ├── script.js
-    └── style.css
+    └── vite.config.js
 ```
 
 ## Prerequisites
 
 - Node.js 18 or newer and npm.
 - A running MongoDB instance, local or hosted.
-- A modern browser. Python 3 or the VS Code Live Server extension can serve the static frontend.
+- A modern browser.
 
 ## Setup
 
-1. Start MongoDB and open a terminal in `Task flow/taskflow/backend`.
-2. Install backend dependencies:
+1. Start MongoDB.
+2. From the repository root, install and configure the backend:
 
    ```sh
+   cd backend
    npm install
-   ```
-
-3. Create a local environment file and edit its values:
-
-   ```sh
    cp .env.example .env
    ```
 
-   Set `MONGODB_URI` to your MongoDB connection string and replace `JWT_SECRET` with a private random value of at least 32 characters. Do not commit `.env`.
-
-4. Start the API in a terminal:
+   On Windows Command Prompt, use `copy .env.example .env`. Set `MONGODB_URI` and replace `JWT_SECRET` with a private random value of at least 32 characters. Never commit `.env`.
+3. Start the API:
 
    ```sh
    npm run dev
    ```
 
-5. In another terminal, serve the frontend from its directory:
+4. In a second terminal, configure and start the React frontend:
 
    ```sh
-   cd "Task flow/taskflow/frontend"
-   python3 -m http.server 5500 --bind 127.0.0.1
+   cd frontend
+   npm install
+   cp .env.example .env
+   npm run dev
    ```
 
-6. Open `http://localhost:5500`. The default frontend API address is `http://localhost:5000/api`; the backend's `CLIENT_ORIGIN` must match the frontend origin (`http://localhost:5500` by default).
+   On Windows Command Prompt, use `copy .env.example .env`.
+5. Open `http://localhost:5500`. Keep `CLIENT_ORIGIN=http://localhost:5500` and `VITE_API_BASE_URL=http://localhost:5000/api`.
 
 The API also has a production start command, `npm start`. The backend connects to MongoDB before it starts listening.
 
@@ -93,7 +100,7 @@ The API also has a production start command, `npm start`. The backend connects t
 
 ## Run and test commands
 
-Run these commands from `Task flow/taskflow/backend`:
+Run backend commands from `backend/`:
 
 | Command | Purpose |
 | --- | --- |
@@ -102,7 +109,35 @@ Run these commands from `Task flow/taskflow/backend`:
 | `npm start` | Start the API. |
 | `npm test` | Run the Jest/Supertest suite with mongodb-memory-server. |
 
+Run frontend commands from `frontend/`:
+
+| Command | Purpose |
+| --- | --- |
+| `npm install` | Install React, Vite, lint, and test dependencies. |
+| `npm run dev` | Start Vite on `http://localhost:5500`. |
+| `npm run build` | Create a production build. |
+| `npm run lint` | Run ESLint. |
+| `npm test` | Run Vitest and React Testing Library tests. |
+
 The API health check is `GET http://localhost:5000/api/health`.
+
+## Remove the old text index
+
+The Task schema no longer declares the unused text index. Existing MongoDB databases may still contain it. From MongoDB Shell or Atlas Data Explorer:
+
+```javascript
+db.tasks.dropIndex("title_text_description_text");
+```
+
+If it was given a different name, list indexes with `db.tasks.getIndexes()` and drop the matching title/description text index by name.
+
+## Deployment
+
+1. Create a MongoDB Atlas cluster and database user, then add `0.0.0.0/0` only if your Render configuration requires it.
+2. Deploy `backend/` to Render as a Web Service. Set every backend environment variable, use `NODE_ENV=production`, and set `CLIENT_ORIGIN` to the Netlify site origin.
+3. Build `frontend/` and deploy it to Netlify. Set `VITE_API_BASE_URL=https://<render-service>.onrender.com/api`.
+4. Build command: `npm run build`. Publish directory: `dist`.
+5. Use the Netlify HTTPS URL as the exact `CLIENT_ORIGIN`; redeploy both services after changing origins.
 
 ## API reference
 

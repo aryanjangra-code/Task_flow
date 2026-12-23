@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearSession, restoreSession, saveSession } from "./api/auth";
-import { getToken } from "./api/client";
+import { API_BASE_URL, getToken } from "./api/client";
 import { createTask, deleteTask, getSummary, getTasks, updateTask } from "./api/tasks";
 import AuthView from "./features/auth/AuthView";
 import SummaryStrip from "./features/tasks/SummaryStrip";
@@ -49,6 +49,7 @@ export default function App() {
   const requestVersion = useRef(0);
   const searchRef = useRef(null);
   const deleteTimers = useRef(new Map());
+  const pendingDeletes = useRef(new Set());
 
   useEffect(() => {
     let active = true;
@@ -96,6 +97,21 @@ export default function App() {
     }
     window.addEventListener("popstate", popState);
     return () => window.removeEventListener("popstate", popState);
+  }, []);
+
+  useEffect(() => {
+    function commitPendingDeletes() {
+      const token = getToken();
+      pendingDeletes.current.forEach((id) => {
+        fetch(`${API_BASE_URL}/tasks/${id}`, {
+          method: "DELETE",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          keepalive: true,
+        });
+      });
+    }
+    window.addEventListener("beforeunload", commitPendingDeletes);
+    return () => window.removeEventListener("beforeunload", commitPendingDeletes);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -191,9 +207,11 @@ export default function App() {
   function removeTask(task) {
     setTasks((current) => current.filter((item) => item.id !== task.id));
     setToast({ message: `"${task.title}" deleted`, undo: () => undoDelete(task) });
+    pendingDeletes.current.add(task.id);
     const timer = window.setTimeout(async () => {
       try {
         await deleteTask(task.id);
+        pendingDeletes.current.delete(task.id);
         setToast({ message: "Task deleted.", error: false });
         deleteTimers.current.delete(task.id);
         if (tasks.length === 1 && filters.page > 1) {
@@ -212,6 +230,7 @@ export default function App() {
     const timer = deleteTimers.current.get(task.id);
     if (timer) window.clearTimeout(timer);
     deleteTimers.current.delete(task.id);
+    pendingDeletes.current.delete(task.id);
     setTasks((current) => [task, ...current]);
     setToast({ message: "Deletion canceled.", error: false });
   }
