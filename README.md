@@ -14,7 +14,7 @@ TaskFlow is a user-based task management app for organizing work by status, prio
 ## Tech stack
 
 - **Backend:** Node.js 18+, Express 4, MongoDB, Mongoose, JWT, bcryptjs, Zod, Helmet, CORS, Morgan, express-rate-limit, dotenv.
-- **Frontend:** HTML, CSS, and vanilla JavaScript modules using `fetch()`.
+- **Frontend:** React and Vite with plain CSS Modules.
 - **Testing:** Jest, Supertest, and mongodb-memory-server.
 
 ## Folder structure

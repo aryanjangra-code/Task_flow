@@ -13,6 +13,10 @@ const { rejectUnsafeKeys } = require("./middleware/validate");
 
 const app = express();
 
+if (env.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigin }));
 app.use(express.json({ limit: "10kb" }));

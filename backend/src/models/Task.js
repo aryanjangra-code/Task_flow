@@ -40,6 +40,5 @@ const taskSchema = new mongoose.Schema(
 
 taskSchema.index({ userId: 1, status: 1 });
 taskSchema.index({ userId: 1, dueDate: 1 });
-taskSchema.index({ title: "text", description: "text" });
 
 module.exports = mongoose.model("Task", taskSchema);
