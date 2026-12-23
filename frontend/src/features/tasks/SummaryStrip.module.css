@@ -1,0 +1,45 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid var(--ink);
+  border-left: 3px solid var(--ink);
+  background: var(--panel);
+}
+
+.cell {
+  min-height: 92px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 16px;
+  text-align: left;
+}
+
+button.cell {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.cell:hover {
+  background: var(--signal);
+}
+
+.cell strong {
+  font: 800 34px/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .strip { grid-template-columns: repeat(3, 1fr); }
+  .cell { min-height: 76px; border-bottom: 1px solid var(--line); }
+}
