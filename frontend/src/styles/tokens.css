@@ -1,0 +1,14 @@
+:root {
+  --ink: #171918;
+  --muted: #626967;
+  --paper: #f3f5f4;
+  --panel: #ffffff;
+  --line: #b8bfbc;
+  --line-strong: #4a504e;
+  --signal: #f2cb3b;
+  --danger: #b52d35;
+  --complete: #217346;
+  --focus: #1d56a6;
+  --font-text: "Barlow", "Segoe UI", sans-serif;
+  --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
