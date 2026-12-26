@@ -3,7 +3,6 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const requiredVariables = [
-  "PORT",
   "MONGODB_URI",
   "JWT_SECRET",
   "JWT_EXPIRES_IN",
@@ -21,7 +20,7 @@ if (missingVariables.length > 0) {
   );
 }
 
-const port = Number(process.env.PORT);
+const port = Number(process.env.PORT || 5000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be an integer between 1 and 65535");
 }
