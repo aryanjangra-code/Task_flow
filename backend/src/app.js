@@ -10,6 +10,7 @@ const authRoutes = require("./routes/auth.routes");
 const taskRoutes = require("./routes/task.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
 const { rejectUnsafeKeys } = require("./middleware/validate");
+const connectDB = require("./config/db");
 
 const app = express();
 
@@ -28,6 +29,16 @@ if (env.nodeEnv !== "test") {
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
+});
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("MongoDB connection error:", error);
+    next(new ApiError(503, "Database connection failed"));
+  }
 });
 
 app.use("/api/auth", authRoutes);
