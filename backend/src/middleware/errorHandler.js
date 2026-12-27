@@ -50,7 +50,7 @@ function errorHandler(error, req, res, next) {
     response.errors = errors;
   }
 
-  if (env.nodeEnv !== "production" && statusCode === 500) {
+  if (statusCode === 500) {
     console.error(error);
   }
 
