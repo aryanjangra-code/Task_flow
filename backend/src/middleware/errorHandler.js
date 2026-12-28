@@ -7,8 +7,8 @@ function errorHandler(error, req, res, next) {
   }
 
   const isApiError = error instanceof ApiError;
-  let statusCode = isApiError ? error.statusCode : 500;
-  let message = isApiError ? error.message : "Internal server error";
+//  let statusCode = isApiError ? error.statusCode : 500;
+//  let message = isApiError ? error.message : "Internal server error";
   let errors;
 
   if (error.code === 11000) {
@@ -51,7 +51,7 @@ function errorHandler(error, req, res, next) {
   }
 
   if (statusCode === 500) {
-    console.error(error);
+    console.error("this is when status code =500",error);
   }
 
   return res.status(statusCode).json(response);

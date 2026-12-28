@@ -27,6 +27,10 @@ if (env.nodeEnv !== "test") {
   app.use(morgan("combined"));
 }
 
+app.get("/",(req,res)=>{
+    res.status(200).json({status: "server is working"});
+});
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
